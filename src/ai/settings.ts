@@ -14,33 +14,63 @@ export const LEGACY_STORAGE_KEY = 'sensor-floor-map.ai';
 
 export const defaultSettings = (): AiSettings => ({ llmModel: 'large' });
 
-function readStored(): string | null {
-  const current = localStorage.getItem(STORAGE_KEY);
-  if (current !== null) {
-    return current;
-  }
-  const legacy = localStorage.getItem(LEGACY_STORAGE_KEY);
-  if (legacy !== null) {
-    try {
-      localStorage.setItem(STORAGE_KEY, legacy);
-      // Only after the copy succeeded, so a full storage never loses the old value.
-      localStorage.removeItem(LEGACY_STORAGE_KEY);
-    } catch {
-      // Keep reading the old key until the move can be written.
-    }
-  }
-  return legacy;
-}
-
-export function loadSettings(): AiSettings {
+function parseSettings(raw: string): AiSettings {
   try {
-    const stored = JSON.parse(readStored() ?? '{}');
+    const stored = JSON.parse(raw);
     return stored.llmModel === 'base' || stored.llmModel === 'large'
       ? { llmModel: stored.llmModel }
       : defaultSettings();
   } catch {
+    // Not JSON, or JSON null.
     return defaultSettings();
   }
+}
+
+/**
+ * Leaves only the model choice in storage, under STORAGE_KEY.
+ *
+ * 0.1.0 stored provider settings and, when asked to remember them, API keys under the old key, and
+ * 0.2.2 moved that value to the new key as it was. Rewriting it on read means an upgraded browser
+ * stops carrying those keys.
+ */
+function tidyStorage(current: string | null, legacy: string | null, settings: AiSettings) {
+  const clean = JSON.stringify(settings);
+  try {
+    if (current !== clean) {
+      localStorage.setItem(STORAGE_KEY, clean);
+    }
+    // Only after the write succeeded, so a full storage never loses the choice.
+    localStorage.removeItem(LEGACY_STORAGE_KEY);
+  } catch {
+    const raw = current ?? legacy;
+    if (raw !== null && raw !== clean) {
+      // The clean value cannot be written. Losing the choice beats keeping a key in storage.
+      try {
+        localStorage.removeItem(STORAGE_KEY);
+        localStorage.removeItem(LEGACY_STORAGE_KEY);
+      } catch {
+        // Storage is unavailable; nothing more can be done.
+      }
+    }
+  }
+}
+
+export function loadSettings(): AiSettings {
+  let current: string | null;
+  let legacy: string | null;
+  try {
+    current = localStorage.getItem(STORAGE_KEY);
+    legacy = localStorage.getItem(LEGACY_STORAGE_KEY);
+  } catch {
+    return defaultSettings();
+  }
+  const raw = current ?? legacy;
+  if (raw === null) {
+    return defaultSettings();
+  }
+  const settings = parseSettings(raw);
+  tidyStorage(current, legacy, settings);
+  return settings;
 }
 
 export function saveSettings(settings: AiSettings) {
