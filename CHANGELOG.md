@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- API keys saved in the browser by 0.1.0 are removed. Reading the AI settings now rewrites the stored value to the model choice alone, so a browser upgraded from 0.1.0 stops keeping the old provider settings and keys.
+
 ## 0.2.3 (2026-11-11)
 
 - Requires Grafana 13.3.0 or later. Grafana 13.2 is no longer supported. The plugin is built against the Grafana 13.3.0 packages, so it uses no API that the oldest supported Grafana lacks.
