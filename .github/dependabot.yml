@@ -19,6 +19,19 @@ updates:
         update-types: ['version-update:semver-major']
       - dependency-name: 'typescript'
         update-types: ['version-update:semver-major']
+      # The runtime @grafana packages are pinned to the minimum supported Grafana version
+      # (grafanaDependency in src/plugin.json). A minor bump would raise that floor, so it is
+      # a manual decision. Patch updates still arrive through the grafana group.
+      - dependency-name: '@grafana/data'
+        update-types: ['version-update:semver-minor']
+      - dependency-name: '@grafana/i18n'
+        update-types: ['version-update:semver-minor']
+      - dependency-name: '@grafana/runtime'
+        update-types: ['version-update:semver-minor']
+      - dependency-name: '@grafana/schema'
+        update-types: ['version-update:semver-minor']
+      - dependency-name: '@grafana/ui'
+        update-types: ['version-update:semver-minor']
     commit-message:
       prefix: 'chore'
       include: 'scope'
