@@ -81,7 +81,7 @@
     "@grafana/runtime": "13.3.3",
     "@grafana/schema": "13.3.3",
     "@grafana/ui": "13.3.3",
-    "dompurify": "^3.4.17",
+    "dompurify": "^3.5.2",
     "react": "^19.0.0",
     "react-dom": "^19.0.0"
   },
